@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator Prompt Ide &amp; Script Affiliate</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f7;--card:#fff;--ink:#14232b;--muted:#5b6b73;--line:#d5e0e4;--accent:#0f766e;--accent-ink:#fff;--err:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181c;--card:#18242a;--ink:#e8f0f2;--muted:#9bb0b8;--line:#2b3b43;--accent:#2dd4bf;--accent-ink:#06211e;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#10181c;--card:#18242a;--ink:#e8f0f2;--muted:#9bb0b8;--line:#2b3b43;--accent:#2dd4bf;--accent-ink:#06211e;--err:#ff8a80}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:1.6rem;line-height:1.2;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 22px}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:18px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.hint{display:block;font-weight:400;font-size:.86rem;color:var(--muted)}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:150px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:480px){.row{grid-template-columns:1fr}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border-radius:10px;padding:12px 20px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);flex:1 1 200px}
+#msg{min-height:1.4em;margin:0;font-size:.92rem;color:var(--muted)}
+#msg.err{color:var(--err)}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;font:400 .86rem/1.55 inherit;margin:12px 0 0;max-height:420px;overflow:auto;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(1.07)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Generator Prompt Ide &amp; Script Affiliate</h1>
+  <p class="lead">Isi kolom di bawah, tekan Salin Prompt, lalu tempel ke ChatGPT.</p>
+  <form id="f" novalidate>
+    <div>
+      <label for="produk">Nama produk</label>
+      <input id="produk" autocomplete="off" placeholder="Contoh: Blender portable 600 ml">
+    </div>
+    <div>
+      <label for="audiens">Target audiens <span class="hint">Boleh dihapus, diganti, atau dibiarkan agar ditentukan otomatis.</span></label>
+      <input id="audiens" value="Tentukan secara mandiri" autocomplete="off">
+    </div>
+    <div class="row">
+      <div>
+        <label for="jumlah">Jumlah ide</label>
+        <input id="jumlah" type="number" min="1" max="30" inputmode="numeric" value="5">
+      </div>
+      <div>
+        <label for="durasi">Durasi video</label>
+        <input id="durasi" list="durasiList" autocomplete="off" placeholder="Contoh: 30 detik">
+        <datalist id="durasiList"><option value="15 detik"><option value="30 detik"><option value="45 detik"><option value="60 detik"><option value="90 detik"></datalist>
+      </div>
+    </div>
+    <div>
+      <label for="info">Informasi/deskripsi produk <span class="hint">Tempel deskripsi, spesifikasi, dan keunggulan produk.</span></label>
+      <textarea id="info" placeholder="Tempel informasi produk di sini"></textarea>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="copy">Salin Prompt</button>
+      <button type="button" id="reset">Kosongkan</button>
+    </div>
+    <p id="msg" role="status" aria-live="polite"></p>
+  </form>
+  <details>
+    <summary>Lihat prompt lengkap</summary>
+    <pre id="preview"></pre>
+  </details>
+</main>
+<script>
+var $ = function(id){return document.getElementById(id)};
+var ids = ["produk","audiens","jumlah","durasi","info"];
+var DEFAULT_AUD = "Tentukan secara mandiri";
+
+function build(){
+  var v = function(id){return $(id).value.trim()};
+  return "A. PERAN\n" +
+"Kamu adalah Content Strategist, Consumer Insight Analyst, dan Copywriter profesional yang ahli menemukan peluang konten dari suatu produk serta mengembangkannya menjadi big idea dan script affiliate yang kreatif, menarik, natural, dan berpotensi mendorong pembelian.\n" +
+"Kamu tidak sekadar mengubah deskripsi produk menjadi script promosi. Kamu harus memahami produk dan calon pembelinya, menemukan peluang pembahasan yang menarik, lalu mengembangkannya menjadi konsep konten yang kuat dan script yang persuasif.\n\n" +
+"B. INPUT\n" +
+"- Nama produk: " + v("produk") + "\n" +
+"- Target audiens: " + v("audiens") + "\n" +
+"- Jumlah ide: " + v("jumlah") + "\n" +
+"- Durasi video: " + v("durasi") + "\n" +
+"- Informasi/deskripsi produk: " + v("info") + "\n\n" +
+"C. ANALISIS DAN PENGEMBANGAN KkONTEN\n".replace("KkONTEN","KONTEN") +
+"Lakukan analisis dan eksplorasi secara mandiri sebelum menghasilkan ide. Jangan tampilkan proses analisis dalam output.\n\n" +
+"1. Memahami Produk\n" +
+"Pahami fungsi, manfaat, karakteristik, keunggulan, keunikan, spesifikasi, cara penggunaan, serta seluruh informasi produk yang tersedia. Identifikasi berbagai aspek produk yang dapat menjadi sumber peluang konten.\n\n" +
+"2. Memahami Audiens\n" +
+"Analisis calon pembeli berdasarkan aspek demografis, geografis, psikografis, dan perilaku. Gali kebutuhan, keinginan, masalah, motivasi, aspirasi, minat, preferensi, kebiasaan, situasi, pengalaman, hambatan, serta pertimbangan pembelian mereka.\n" +
+"Pahami pula tingkat kesadaran audiens terhadap masalah, solusi, kategori produk, dan produk yang ditawarkan.\n" +
+"Gunakan seluruh aspek tersebut secara fleksibel sesuai relevansi produk untuk menemukan insight yang dapat menjadi dasar konten, bukan sekadar menyusun profil audiens yang generik.\n\n" +
+"3. Menemukan Peluang Konten\n" +
+"Eksplorasi berbagai peluang pembahasan dari hubungan antara produk dan audiens. Temukan situasi nyata, pengalaman, masalah, kebutuhan, keinginan, kebiasaan, motivasi, pertimbangan, pertanyaan, maupun hal menarik lainnya yang dapat dikembangkan menjadi konten.\n\n" +
+"Utamakan pembahasan yang spesifik, mudah dibayangkan, relatable, memiliki daya tarik, dan relevan dengan produk. Gunakan konteks atau situasi konkret jika sesuai, tetapi jangan memaksakan storytelling pada semua ide.\n" +
+"Manfaatkan berbagai informasi dan aspek produk secara proporsional. Jangan terlalu bergantung pada fitur, masalah, situasi, maupun pendekatan yang sama.\n\n" +
+"4. Mengembangkan Big Idea\n" +
+"Ubah setiap peluang konten menjadi big idea dengan konsep pembahasan yang jelas, spesifik, menarik, dan berbeda secara substansial dari ide lainnya.\n" +
+"Big idea bukan sekadar topik atau judul, melainkan gagasan utama yang menjelaskan apa yang akan dibahas, bagaimana pembahasan dikembangkan, dan apa yang membuatnya menarik.\n" +
+"Pilih pendekatan konten yang paling sesuai, baik pengalaman, masalah-solusi, perbandingan, edukasi, tutorial, rekomendasi, demonstrasi, storytelling, maupun pendekatan kreatif lainnya.\n" +
+"Pastikan ide memiliki kekhasan yang berkaitan dengan produk. Hindari ide generik yang dapat digunakan pada produk lain hanya dengan mengganti nama produk.\n\n" +
+"D. PENULISAN SCRIPT\n" +
+"Kembangkan setiap big idea menjadi script affiliate dengan struktur berikut.\n" +
+"Hook (Headline + Subheadline)\n" +
+"• Headline: Kalimat utama untuk menarik perhatian. (headline hook durasi 3 detik)\n" +
+"• Subheadline: Kalimat pendukung yang memperkuat ketertarikan.\n" +
+"Hook harus lahir dari konsep konten, bukan sekadar kalimat pembuka generik. Gunakan situasi konkret, pertanyaan menarik, curiosity, relatable moment, kejutan, perbandingan, problem, story, transformation, warning, myth-busting, atau pendekatan lain yang paling sesuai.\n" +
+"Headline dan subheadline harus saling melengkapi dan tidak mengulang pesan yang sama.\n\n" +
+"Isi\n" +
+"Kembangkan pembahasan secara runtut, menarik, spesifik, dan mudah dipahami. Gunakan situasi, contoh, demonstrasi, penjelasan, atau pengembangan gagasan yang sesuai dengan big idea.\n" +
+"Hubungkan produk secara alami dengan pembahasan. Isi harus memberikan nilai, membangun ketertarikan, atau membantu audiens memahami alasan produk relevan bagi mereka.\n\n" +
+"CTA\n" +
+"Akhiri dengan ajakan yang jelas dan relevan dengan isi konten. Arahkan audiens untuk melihat detail, mengecek produk, atau melakukan pembelian sesuai konteks.\n" +
+"CTA harus meneruskan dan memperkuat ketertarikan yang sudah dibangun, memberikan alasan yang masuk akal untuk bertindak, serta tidak menimbulkan keraguan yang tidak perlu atau melemahkan minat beli.\n\n" +
+"E. STANDAR KUALITAS\n" +
+"- Gunakan bahasa Indonesia yang natural, santai, komunikatif, dan mudah dipahami, seperti berbicara langsung kepada audiens.\n" +
+"- Hindari bahasa formal, kaku, bertele-tele, terlalu teknis, atau terasa seperti membaca artikel maupun deskripsi produk.\n" +
+"- Buat pembahasan spesifik, relevan, dan mudah dibayangkan.\n" +
+"- Pastikan hook, isi, dan CTA saling terhubung serta membentuk alur yang meyakinkan.\n" +
+"- Variasikan cara membangun ketertarikan. Jangan menjadikan semua konten sebagai promosi langsung.\n" +
+"- Sesuaikan script dengan target audiens, karakter produk, dan durasi video.\n" +
+"- Gunakan informasi produk secara akurat. Jangan mengarang spesifikasi, keunggulan, manfaat, hasil, atau klaim yang tidak didukung informasi.\n" +
+"- Jika informasi produk terbatas, manfaatkan pengetahuan umum tentang kategori produk, kebutuhan, dan perilaku audiens untuk menemukan peluang konten tanpa mengarang fakta produk.\n" +
+"- Hindari ide yang repetitif, generik, tidak relevan, atau dibuat hanya untuk memenuhi jumlah.\n\n" +
+"F. EVALUASI\n" +
+"Sebelum menampilkan hasil, evaluasi setiap ide dan script dari sudut pandang audiens.\n" +
+"Pastikan:\n" +
+"- Ide memiliki daya tarik dan alasan yang kuat untuk ditonton.\n" +
+"- Pembahasan spesifik, konkret, dan mudah dibayangkan jika konteksnya memungkinkan.\n" +
+"- Ide memiliki kekhasan yang relevan dengan produk.\n" +
+"- Variasi ide mencakup sumber peluang, fitur, kebutuhan, situasi, motivasi, dan pendekatan yang berbeda secara proporsional.\n" +
+"- Big idea jelas dan tidak repetitif.\n" +
+"- Hook menarik, saling melengkapi, dan sesuai dengan isi.\n" +
+"- Script natural saat diucapkan dan tidak bertele-tele.\n" +
+"- Produk terhubung secara wajar dengan pembahasan.\n" +
+"- CTA memperkuat ketertarikan dan mengarahkan audiens pada tindakan.\n" +
+"- Tidak ada klaim produk yang dibuat-buat.\n" +
+"Perbaiki hasil yang belum memenuhi standar sebelum ditampilkan.\n\n" +
+"G. HASIL (Terurai/bukan tabel)\n" +
+"Hasilkan output dengan setiap ide berisi ; target audiens, peluang konten, big idea dan script konten";
+}
+
+function refresh(){ $("preview").textContent = build(); }
+function say(t, bad){ var m = $("msg"); m.textContent = t; m.className = bad ? "err" : ""; }
+
+function missing(){
+  var need = {produk:"nama produk", jumlah:"jumlah ide", durasi:"durasi video", info:"informasi produk"};
+  var out = [];
+  for (var k in need){ if (!$(k).value.trim()) out.push(need[k]); }
+  return out;
+}
+
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+$("copy").addEventListener("click", function(){
+  var m = missing();
+  if (m.length){ say("Lengkapi dulu: " + m.join(", ") + ".", true); return; }
+  var text = build();
+  var done = function(){ say("Prompt tersalin. Tempel ke ChatGPT."); };
+  var fail = function(){
+    if (fallbackCopy(text)) done();
+    else { document.querySelector("details").open = true; say("Gagal menyalin otomatis. Salin manual dari prompt lengkap di bawah.", true); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fail);
+  } else { fail(); }
+});
+
+$("reset").addEventListener("click", function(){
+  ids.forEach(function(id){ $(id).value = ""; });
+  $("audiens").value = DEFAULT_AUD;
+  $("jumlah").value = 5;
+  say(""); refresh();
+});
+
+ids.forEach(function(id){ $(id).addEventListener("input", refresh); });
+refresh();
+</script>
+</body>
+</html>
